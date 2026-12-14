@@ -839,15 +839,27 @@ First delete the stale gcal.org, family.org, and weberlab.org files
   (use-package org-gcal
     :commands (org-gcal-fetch org-gcal-sync)
     :config
+    ;; (let* ((auth (car (auth-source-search :max 1
+    ;;                                       :host "google-calendar"
+    ;;                                       :require '(:user :secret))))
+    ;;        (client-id (and auth (or (plist-get auth :user) (plist-get auth :login))))
+    ;;        (client-secret (and auth (auth-info-password auth))))
+    ;;   (if (and client-id client-secret)
+    ;;       (setq org-gcal-client-id client-id
+    ;;             org-gcal-client-secret client-secret)
+    ;;     (message "Warning: Could not load google-calendar credentials from auth-source!")))
     (let* ((auth (car (auth-source-search :max 1
-                                          :host "google-calendar"
-                                          :require '(:user :secret))))
-           (client-id (and auth (or (plist-get auth :user) (plist-get auth :login))))
-           (client-secret (and auth (auth-info-password auth))))
-      (if (and client-id client-secret)
+                                        :host "google-calendar"
+                                        :require '(:user :secret))))
+         (client-id (and auth (plist-get auth :user)))
+         (secret (and auth (plist-get auth :secret)))
+         (client-secret (if (functionp secret) (funcall secret) secret)))
+    (if (and client-id client-secret)
+        (progn
           (setq org-gcal-client-id client-id
                 org-gcal-client-secret client-secret)
-        (message "Warning: Could not load google-calendar credentials from auth-source!")))
+          (org-gcal-reload-client-id-secret))   ; <- registers the provider
+      (message "Warning: Could not load google-calendar credentials!")))
     (setq org-gcal-file-alist
           '(("9cb3fa6ea68155398c47cb0d3bcc75a325bbb754adbe80d3b8dbf62970a5323f@group.calendar.google.com" . "~/Dropbox/AssistantProf_BCCHRI/Zotero_Obsidian/Obsidian/org/family.org")
             ("weberam2@gmail.com" . "~/Dropbox/AssistantProf_BCCHRI/Zotero_Obsidian/Obsidian/org/gcal.org")
