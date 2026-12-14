@@ -1703,6 +1703,7 @@ The file is named YYYY-MM-DD_HHMMSS_<title>.png, relative to the buffer's file."
         (message "Word count: %d" count))))
 
   (use-package quarto-mode
+    :mode ("\\.qmd\\'" . poly-quarto-mode)
     :bind (:map poly-quarto-mode-map
                 ("C-c q p" . quarto-preview)
                 ("C-c q w" . my/count-words-qmd)))
