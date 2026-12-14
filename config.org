@@ -1518,6 +1518,56 @@ Steps to work with an ipynb file:
     :mode ("\\.[rR]md\\'" . poly-gfm+r-mode))
 #+end_src
 
+Add images from clipboard
+
+#+begin_src emacs-lisp
+(require 'subr-x)
+
+(defun my/rmd-paste-image-from-clipboard (title)
+  "Save a PNG from the clipboard (via xclip) into img/ and insert a Markdown link.
+The file is named YYYY-MM-DD_HHMMSS_<title>.png, relative to the buffer's file."
+  (interactive "sImage title: ")
+  (unless (executable-find "xclip")
+    (user-error "xclip not found in PATH"))
+  (let* ((base-dir (if buffer-file-name
+                       (file-name-directory buffer-file-name)
+                     default-directory))
+         (img-dir  (expand-file-name "img/" base-dir))
+         (slug     (let ((s (replace-regexp-in-string
+                             "[^[:alnum:]_-]+" "-" (string-trim title))))
+                     (string-trim s "-+" "-+")))
+         (slug     (if (string-empty-p slug) "image" slug))
+         (stamp    (format-time-string "%Y-%m-%d_%H%M%S"))
+         (filename (format "%s_%s.png" stamp slug))
+         (fullpath (expand-file-name filename img-dir))
+         (relpath  (concat "img/" filename)))
+    (make-directory img-dir t)
+    ;; Check that the clipboard actually holds a PNG
+    (let ((targets (with-output-to-string
+                     (with-current-buffer standard-output
+                       (call-process "xclip" nil t nil
+                                     "-selection" "clipboard" "-t" "TARGETS" "-o")))))
+      (unless (string-match-p "image/png" targets)
+        (user-error "Clipboard does not contain a PNG image")))
+    ;; Write the image
+    (let ((coding-system-for-write 'no-conversion))
+      (with-temp-buffer
+        (set-buffer-multibyte nil)
+        (let ((exit (call-process "xclip" nil t nil
+                                  "-selection" "clipboard" "-t" "image/png" "-o")))
+          (unless (zerop exit)
+            (user-error "xclip failed with exit code %s" exit)))
+        (when (zerop (buffer-size))
+          (user-error "Clipboard image is empty"))
+        (write-region (point-min) (point-max) fullpath nil 'silent)))
+    (insert (format "![%s](%s)" title relpath))
+    (message "Saved %s" relpath)))
+
+;; Optional keybinding for GFM mode
+(with-eval-after-load 'markdown-mode
+  (define-key gfm-mode-map (kbd "C-c C-i") #'my/rmd-paste-image-from-clipboard))
+#+end_src
+
 * Markdown
 
 #+begin_src emacs-lisp
