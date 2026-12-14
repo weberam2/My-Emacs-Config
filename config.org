@@ -375,6 +375,7 @@ C-l — persp-state-load: Load all perspectives from a file
 #+begin_src emacs-lisp
   (winner-mode 1)
   (use-package ace-window)
+  (keymap-global-set "C-x o" 'ace-window)
 
   (defun ace-maximize-window ()
     "Toggle between maximizing the current window and restoring previous layout."
