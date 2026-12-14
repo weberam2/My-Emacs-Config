@@ -1244,7 +1244,7 @@ I was using ~subsonic~ before, but ~supersonic~ allows you to see your Queue
     (supersonic-host "http://192.168.0.103:4533")
     ;; (supersonic-enable-art t)
     ;; (supersonic-ssl nil)
-    (supersonic-scrobble-plays t))
+    (supersonic-enable-scrobbling t))
 #+end_src
 
 * Epub reading
