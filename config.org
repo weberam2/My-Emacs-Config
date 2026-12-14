@@ -517,9 +517,10 @@ Jump around text
 * Shows changed lines in the fringe
 
 #+begin_src emacs-lisp
-  (use-package diff-hl
-    :config
-    (global-diff-hl-mode))
+(use-package diff-hl
+  :config
+  (setq diff-hl-global-modes '(not dired-mode))  ; newer diff-hl versions
+  (global-diff-hl-mode))
 #+end_src
 
 * Format on save
