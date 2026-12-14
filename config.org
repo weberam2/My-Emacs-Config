@@ -1860,6 +1860,27 @@ Works beautifully with BetterBibTeX + Zotero.
     (advice-add 'sunshine-pivot-forecast-rows :override #'my/sunshine-pivot-forecast-rows))
 #+end_src
 
+* TODO Dslides
+
+Emacs slide presentations
+
+[[https://github.com/positron-solutions/dslide][dslide]]
+
+#+begin_quote
+You will need VLC installed and the Master of Ceremonies package to successfully run all examples, but you can skip them in the contents view or start at point on other examples to go around them.
+#+end_quote
+
+* Embrace
+
+Add/Change/Delete pairs based on expand-region.
+
+[[https://github.com/cute-jumper/embrace.el][github]]
+
+#+begin_src emacs-lisp
+(use-package embrace
+  :ensure t
+  :bind ("C-." . embrace-commander))
+#+end_src
 
 * External software you'll want installed
 ** Python
