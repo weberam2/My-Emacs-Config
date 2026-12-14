@@ -226,6 +226,11 @@
     :ensure t
     :hook (dired-mode . diredfl-mode))
   (global-font-lock-mode 1)
+
+  ;; Re-fontify after dired (re)reads the directory
+(add-hook 'dired-after-readin-hook
+          (lambda () (when (bound-and-true-p font-lock-mode)
+                       (font-lock-flush))))
 #+end_src
 
 ** Image preview
