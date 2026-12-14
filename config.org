@@ -1132,7 +1132,7 @@ ls /usr/local/share/emacs/site-lisp/mu4e
 
     (setq mu4e-bookmarks
           '((:name "BCCHR Inbox" :query "maildir:/bcchr/Inbox AND flag:unread" :key ?b)
-            (:name "Mailbox Inbox" :query "maildir:/mailbox/INBOX" :key ?m)
+            (:name "Mailbox Inbox" :query "maildir:/mailbox/INBOX AND flag:unread" :key ?m)
             (:name "ProtonMail Inbox" :query "maildir:/proton/Inbox" :key ?p)
             (:name "Gmail archive" :query "maildir:\"/gmail/[Gmail]/All Mail\"" :key ?g)
             (:name "All Unread" :query "(maildir:/bcchr/Inbox OR maildir:/mailbox/INBOX) AND flag:unread" :key ?u)
@@ -1216,7 +1216,7 @@ ls /usr/local/share/emacs/site-lisp/mu4e
           "Tel: +1 (604) 704-2576 \\\\\n"
           "[[https://weberlab.github.io/][weberlab.github.io]] | "
           "[[https://bsky.app/profile/weberam2.bsky.social][@weberam2.bsky.social]] | "
-          "[[https://mastodon.social/@weberam2][@weberam2@mastodon.social]]\n"))
+          "[[https://mastodon.social/@weberam2][@weberam2@mastodon.social]]\n\n"))
 
   (with-eval-after-load 'message
     (define-key message-mode-map (kbd "C-c s") #'my-insert-signature)
