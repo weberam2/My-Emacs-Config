@@ -1225,21 +1225,26 @@ ls /usr/local/share/emacs/site-lisp/mu4e
 
 * Music
 
-Subsonic (needs `mpv' installed)
+Subsonic (needs ~mpv~ installed)
+
+[[https://github.com/systemfreund/supersonic.el][link]]
+
+I was using ~subsonic~ before, but ~supersonic~ allows you to see your Queue
 
 #+begin_src emacs-lisp
-  (use-package subsonic
-    :commands subsonic
-    :bind (("<f6>"  . subsonic)
-           ("<f7>"  . subsonic-toggle-playing)
-           ("<f8>"  . subsonic-skip-track)
-           ("<f9>"  . subsonic-prev-track)
-           ("<f10>" . subsonic-toggle-playlist))
+  (use-package supersonic
+    :ensure t
+    :commands supersonic
+    :bind (("<f6>"  . supersonic)
+           ("<f7>"  . supersonic-toggle-playing)
+           ("<f8>"  . supersonic-skip-track)
+           ("<f9>"  . supersonic-prev-track)
+           ("<f10>" . supersonic-show-queue))
     :custom
-    (subsonic-host "192.168.0.103:4533")
-    (subsonic-enable-art t)
-    (subsonic-ssl nil)
-    (subsonic-scrobble-plays t))
+    (supersonic-host "http://192.168.0.103:4533")
+    ;; (supersonic-enable-art t)
+    ;; (supersonic-ssl nil)
+    (supersonic-scrobble-plays t))
 #+end_src
 
 * Epub reading
