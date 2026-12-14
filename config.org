@@ -254,6 +254,46 @@ Use Alt-Enter to toggle preview on/off
     :hook (prog-mode . rainbow-delimiters-mode))
 #+end_src
 
+* Perspective
+
+[[https://github.com/nex3/perspective-el][github link]]
+
+#+begin_quote
+Each perspective has its own buffer list and its own window layout, along with some other isolated niceties, like the xref ring. This makes it easy to work on many separate projects without getting lost in all the buffers. Switching to a perspective activates its window configuration, and when in a perspective, only its buffers are available (by default).
+#+end_quote
+
+#+begin_quote
+C-c M-p:
+s — persp-switch: Query a perspective to switch to, or create
+` — persp-switch-by-number: Switch to perspective by number, or switch quickly using numbers 1, 2, 3.. 0 as prefix args; note this will probably be most useful with persp-sort set to 'created or 'oldest
+k — persp-remove-buffer: Query a buffer to remove from current perspective
+c — persp-kill : Query a perspective to kill
+r — persp-rename: Rename current perspective
+a — persp-add-buffer: Query an open buffer to add to current perspective
+A — persp-set-buffer: Add buffer to current perspective and remove it from all others
+b - persp-switch-to-buffer: Like switch-to-buffer; includes all buffers from all perspectives; changes perspective if necessary
+i — persp-import: Import a given perspective from another frame.
+n, <right> — persp-next: Switch to next perspective
+p, <left> — persp-prev: Switch to previous perspective
+m — persp-merge: Temporarily merge the buffers from one perspective into another
+u — persp-unmerge: Undo the effects of a persp-merge
+g — persp-add-buffer-to-frame-global: Add buffer to a frame-specific "global" perspective
+C-s — persp-state-save: Save all perspectives in all frames to a file
+C-l — persp-state-load: Load all perspectives from a file
+#+end_quote
+
+#+begin_src emacs-lisp
+  (use-package perspective
+    :bind
+    ("C-x C-b" . persp-ibuffer)
+    ("C-x k" . persp-kill-buffer*)
+    ("C-x b" . persp-switch-to-buffer*)
+    :custom
+    (persp-mode-prefix-key (kbd "C-c M-p"))  ; pick your own prefix key here
+    :init
+    (persp-mode))
+#+end_src
+
 * God mode
 
 - g is Meta
