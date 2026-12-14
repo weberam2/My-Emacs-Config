@@ -1256,6 +1256,16 @@ I was using ~subsonic~ before, but ~supersonic~ allows you to see your Queue
 
 * AI stuff
 
+Check out this video showing off most of these:
+
+[[https://www.youtube.com/watch?v=xHEnWvKmSKM][Play your LLM like an instrument]]
+
+and this for just gptel
+
+[[https://www.youtube.com/watch?v=bsRnh_brggM][Every LLM in Emacs, with gptel]]
+
+** Gptel
+
 - ~M-x gptel~ : start a chat
 - ~C-c Enter~ : submit
 - ~C-u C-c Enter~ : menu for preferences
@@ -1269,30 +1279,80 @@ Find what models you can use with:
 Look for ~generateContent~
 
 #+begin_src emacs-lisp
-(use-package gptel
-  :hook (gptel-mode . visual-line-mode)
-  :custom
-  (gptel-default-mode 'org-mode)
-  :config
-  ;; Create the Ollama backend (registers itself; no need to keep it in a list)
-  (gptel-make-ollama "Mistral"
-    :host "localhost:11434"
-    :models '(mistral:latest)
-    :stream t)
+  (use-package gptel
+    :hook (gptel-mode . visual-line-mode)
+    :custom
+    (gptel-default-mode 'org-mode)
+    :config
+    ;; Create the Ollama backend (registers itself; no need to keep it in a list)
+    (gptel-make-ollama "Mistral"
+      :host "localhost:11434"
+      :models '(mistral:latest)
+      :stream t)
 
-  ;; Create Gemini and make it the default backend
-  (setq gptel-backend
-        (gptel-make-gemini "Gemini"
-          :key (lambda ()
-                 (gptel-api-key-from-auth-source
-                  "generativelanguage.googleapis.com"))
-          :stream t))
+    ;; Create Gemini and make it the default backend
+    (setq gptel-backend
+          (gptel-make-gemini "Gemini"
+            :key (lambda ()
+                   (gptel-api-key-from-auth-source
+                    "generativelanguage.googleapis.com"))
+            :stream t))
 
-  ;;(setq gptel-model 'gemini-2.5-flash))
-  (setq gptel-model 'mistral:latest))
+    (setq gptel-model 'gemini-2.5-flash))
+    ;; (setq gptel-model 'mistral:latest))
 #+end_src
 
-* Smart  parentheses
+** Gptel-present-collection
+
+Add some useful presets:
+
+[[https://github.com/karthink/gptel-preset-collection][github link]]
+
+- @nostream: Turn off streaming for this request; the response is inserted when the request completes.
+
+- @notify: Send a desktop notification when the response completes or errors out.
+
+- @include: Add buffers, files and directories listed after the cookie to the request’s context.
+
+- @visible-text: Add the visible portion of each window in the frame to the context.
+
+- @expand: Expand shell commands and Elisp forms in the prompt in place, before the request is sent: $:{command} is replaced by the output of a shell command, $:(form) by the result of evaluating an Elisp form.
+
+- @json: Force the LLM to respond with JSON conforming to a schema given in shorthand after the cookie. This must be specified last in the prompt.
+
+#+begin_src emacs-lisp
+(use-package gptel-preset-collection
+  :straight (:host github :repo "karthink/gptel-preset-collection")
+  :after gptel)
+#+end_src
+
+** gptel-annotate
+
+gptel-annotate can be used directly within any prompt by applying the gptel-annotate preset, by inserting @gptel-annotate followed by file or buffer names in the prompt. For instance, consider this hypothetical prompt:
+
+#+begin_quote
+    prompt: Highlight any flaws in the design and architecture of my work-in-progress “sidle” and “viewport” libraries, ignoring any low level issues that will be caught by the byte-compiler.
+
+    @gptel-annotate sidel.el “viewport.el”
+#+end_quote
+
+When typed anywhere in Emacs and sent with gptel-send, this request will include the contents of the buffers (or files) sidle.el and viewport.el, and the LLM’s targeted responses will be displayed as flymake annotations in these two buffers. (Using “quotes” around the buffer/file names is recommended.)
+
+If the LLM has suggested text replacements, you can inspect them with ~gptel-annotate-inspect~ and accept them with ~gptel-annotate-accept~ (C-c C-i, C-c C-a respectively when on the Flymake overlay).
+
+*** TODO You might want [[https://github.com/konrad1977/flyover][flyover]] to make inline flymake things look nicer
+
+~C-c TAB~ is inspect\\
+~C-c C-a~ accepts\\
+~M-x flymake-show-buffer-diagnostics~
+
+#+begin_src emacs-lisp
+(use-package gptel-annotate
+  :straight (:host github :repo "karthink/gptel-annotate")
+  :after gptel)
+#+end_src
+
+* Smart parentheses
 
 #+begin_src emacs-lisp
   (use-package smartparens
