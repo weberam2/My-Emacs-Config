@@ -1501,13 +1501,6 @@ I was using ~subsonic~ before, but ~supersonic~ allows you to see your Queue
     (supersonic-enable-scrobbling t))
 #+end_src
 
-* Epub reading
-
-#+begin_src emacs-lisp
-  (use-package nov
-    :mode ("\\.epub\\'" . nov-mode))
-#+end_src
-
 * AI stuff
 
 Check out this video showing off most of these:
@@ -1604,53 +1597,6 @@ If the LLM has suggested text replacements, you can inspect them with ~gptel-ann
 (use-package gptel-annotate
   :straight (:host github :repo "karthink/gptel-annotate")
   :after gptel)
-#+end_src
-
-* Smart parentheses
-
-#+begin_src emacs-lisp
-  (use-package smartparens
-    :config
-    (require 'smartparens-config)
-    (smartparens-global-mode 1)
-    (show-smartparens-global-mode 1))
-#+end_src
-
-* Minimap
-
-#+begin_src emacs-lisp
-  (use-package minimap
-    :config
-    ;; Fix for Quarto / Polymode buffers:
-    ;; Force the minimap to always track the base (parent) buffer
-    (advice-add 'minimap-get-buffer :around
-                (lambda (orig-fun &rest args)
-                  (let ((buf (apply orig-fun args)))
-                    (if (and buf (buffer-base-buffer buf))
-                        (buffer-base-buffer buf)
-                      buf)))))
-  (setq minimap-window-location 'right) ; Put it on the right side
-  (setq minimap-update-delay 0.05)      ; Make scrolling responsive
-  (setq minimap-width-fraction 0.15)    ; Take up 15% of the window width
-  (with-eval-after-load 'minimap
-    (add-to-list 'minimap-major-modes 'markdown-mode))
-#+end_src
-
-* 'TODO
-
-#+begin_src emacs-lisp
-  (use-package hl-todo
-    :custom
-    (hl-todo-keyword-faces
-     '(("TODO"  . (:foreground "black" :background "#7FDBFF" :weight bold))
-       ("FIXME" . (:foreground "black" :background "#ff6666" :weight bold))
-       ("NOTE"  . (:foreground "black" :background "#66ff66" :weight bold))
-       ("HACK"  . (:foreground "black" :background "#cc66ff" :weight bold))))
-    :config
-    (global-hl-todo-mode))
-
-  (global-set-key (kbd "C-c t n") 'hl-todo-next)
-  (global-set-key (kbd "C-c t p") 'hl-todo-previous)
 #+end_src
 
 * Python
