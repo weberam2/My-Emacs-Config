@@ -155,6 +155,7 @@
 
   ;; Don't ask for keys; use plstore-encrypt-to
   (setq plstore-select-keys nil)
+  (setq plstore-select-keys 'silent)
 
   ;; Only relevant for symmetric encryption; you can drop it
   ;; once asymmetric is working
