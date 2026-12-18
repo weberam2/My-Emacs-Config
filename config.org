@@ -374,6 +374,12 @@ C-l — persp-state-load: Load all perspectives from a file
   ;; (which-key-enable-god-mode-support)
 #+end_src
 
+* Evil mode
+#+begin_src emacs-lisp
+  (use-package evil)
+  ;; (evil-mode 1)
+#+end_src
+
 * Hydra
 
 #+begin_src emacs-lisp
