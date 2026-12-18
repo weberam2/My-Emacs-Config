@@ -1118,6 +1118,148 @@ First delete the stale gcal.org, family.org, and weberlab.org files
     (org-journal-dir (expand-file-name "journal/" org-directory)))
 #+end_src
 
+** Org modern
+
+#+begin_src emacs-lisp
+(use-package org-modern
+  :ensure t
+  :hook ((org-mode . org-modern-mode)
+         (org-agenda-finalize . org-modern-agenda))
+  :config
+  ;; org-modern settings
+  (setq org-modern-block-fringe t
+        org-modern-star 'replace)
+
+  ;; General Org edit & styling settings
+  (setq
+   ;; Edit settings
+   org-auto-align-tags nil
+   org-tags-column 0
+   org-catch-invisible-edits 'show-and-error
+   org-special-ctrl-a/e t
+   org-insert-heading-respect-content t
+
+   ;; Org styling, hide markup etc.
+   org-hide-emphasis-markers t
+   org-pretty-entities t
+   org-agenda-tags-column 0
+   org-ellipsis "…"))
+#+end_src
+
+* Smart parentheses
+
+#+begin_src emacs-lisp
+  (use-package smartparens
+    :config
+    (require 'smartparens-config)
+    (smartparens-global-mode 1)
+    (show-smartparens-global-mode 1))
+#+end_src
+
+* Minimap
+
+#+begin_src emacs-lisp
+  (use-package minimap
+    :config
+    ;; Fix for Quarto / Polymode buffers:
+    ;; Force the minimap to always track the base (parent) buffer
+    (advice-add 'minimap-get-buffer :around
+                (lambda (orig-fun &rest args)
+                  (let ((buf (apply orig-fun args)))
+                    (if (and buf (buffer-base-buffer buf))
+                        (buffer-base-buffer buf)
+                      buf)))))
+  (setq minimap-window-location 'right) ; Put it on the right side
+  (setq minimap-update-delay 0.05)      ; Make scrolling responsive
+  (setq minimap-width-fraction 0.15)    ; Take up 15% of the window width
+  (with-eval-after-load 'minimap
+    (add-to-list 'minimap-major-modes 'markdown-mode))
+#+end_src
+
+* Embrace
+
+Add/Change/Delete pairs based on expand-region.
+
+[[https://github.com/cute-jumper/embrace.el][github]]
+
+#+begin_src emacs-lisp
+(use-package embrace
+  :ensure t
+  :bind ("C-." . embrace-commander))
+#+end_src
+
+* IRC
+
+#+begin_src emacs-lisp
+  (use-package erc
+    :ensure nil ; built-in
+    :custom
+    (erc-server "irc.libera.chat")
+    (erc-nick "weberam2")     ; Change this
+    (erc-user-full-name "Alex Weber")
+    (erc-use-auth-source-for-nickserv-password t)
+    (erc-sasl-user :nick)            ; Tells SASL to use your erc-nick
+    (erc-sasl-auth-source-function #'erc-auth-source-search)
+    (erc-track-shorten-start 8)
+    (erc-autojoin-channels-alist '(("Libera.Chat" "#emacs" "#emacs-beginners")))
+    (erc-kill-buffer-on-part t)
+    (erc-auto-query 'bury)
+    ;; Hide join/quit/nick change spam
+    (erc-lurker-hide-list '("JOIN" "PART" "QUIT"))
+    (erc-lurker-threshold-time 43200)
+    :config
+    ;; Enable the SASL module
+    (add-to-list 'erc-modules 'sasl)
+    (erc-update-modules))
+
+#+end_src
+
+* Vundo
+#+begin_quote
+  f   to go forward
+  b   to go backward
+
+  n   to go to the node below when at a branch point
+  p   to go to the node above
+
+  a   to go back to the last branching point
+  w   to go forward to the next branching point
+  e   to go forward to the end/tip of the branch
+  l   to go to the last saved node
+  r   to go to the next saved node
+
+  m   to mark the current node for diff
+  u   to unmark the marked node
+  d   to show a diff between the marked (or parent) and current nodes
+
+  q   to quit, you can also type C-g
+
+  C-c C-s (or whatever binding you used for save-buffer)
+      to save the buffer at the current undo state
+#+end_quote
+
+#+begin_src emacs-lisp
+  (use-package vundo)
+  (setq vundo-glyph-alist vundo-unicode-symbols)
+#+end_src
+
+* 'TODO
+
+#+begin_src emacs-lisp
+  (use-package hl-todo
+    :custom
+    (hl-todo-keyword-faces
+     '(("TODO"  . (:foreground "black" :background "#7FDBFF" :weight bold))
+       ("FIXME" . (:foreground "black" :background "#ff6666" :weight bold))
+       ("NOTE"  . (:foreground "black" :background "#66ff66" :weight bold))
+       ("HACK"  . (:foreground "black" :background "#cc66ff" :weight bold))))
+    :config
+    (global-hl-todo-mode))
+
+  (global-set-key (kbd "C-c t n") 'hl-todo-next)
+  (global-set-key (kbd "C-c t p") 'hl-todo-previous)
+#+end_src
+
 * Email
 
 ** .eml files: HTML mode, RET inserts \<br\>
