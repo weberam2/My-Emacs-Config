@@ -2,6 +2,13 @@
 #+author: Alexander Weber
 #+PROPERTY: header-args:emacs-lisp :tangle yes :results silent
 
+* Tips / Tricks / Things I always forget
+
+~M-x ediff-current-file~ = for when the file has changed on disk, but you've also made changes to the buffer
+~M-x align-regexp~       = align text
+~C-x r SPC a~            = save current location to register a
+~C-x r j a~              = jump back to register a
+
 * Basic settings for quick startup and convenience
 
 #+begin_src emacs-lisp
