@@ -241,6 +241,16 @@
 
 * Better dired
 
+~C-x C-j~ = will jump to the file of the current buffer in it's directory (dired)
+
+#+begin_src emacs-lisp
+  (setq dired-kill-when-opening-new-dired-buffer t) ;; don't create a million buffers when visiting directories in dired
+  ;; I think you can also prevent this by just typing ~i~ when you want to enter a subdirectory
+
+    ;; Tramp/Dired copy/paste DWIM
+  (setq dired-dwim-target t)
+#+end_src
+
 ** Nice colors
 
 #+begin_src emacs-lisp
