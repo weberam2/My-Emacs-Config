@@ -2032,6 +2032,16 @@ Keyboard controls:
     (pdf-tools-install))
 #+end_src
 
+* Epub reading
+
+~C-c C-c~ (doc-view-toggle-display) will toggle back and forth between the two views.
+
+In an EPUB’s nov-mode, the command for this is a (nov-reopen-as-archive).
+
+#+begin_src emacs-lisp
+  (use-package nov
+    :mode ("\\.epub\\'" . nov-mode))
+#+end_src
 * YAML
 
 #+begin_src emacs-lisp
