@@ -602,12 +602,58 @@ Jump around text
    #'magit-status)
 #+end_src
 
-* Company - completion
+* Completion
+
+** Company
 
 #+begin_src emacs-lisp
   (use-package company
     :config
     (global-company-mode))
+
+  ;; (use-package company
+  ;; :straight t
+  ;; :bind
+  ;; ( :map company-active-map
+  ;;   ("M-i"        . my/company-insert-word)
+  ;;   ("M-n"        . company-select-next)
+  ;;   ("M-p"        . company-select-previous)
+  ;;   ("M-<return>" . company-complete-selection)
+  ;;   ("<tab>"      . company-complete-common))
+  ;; :custom
+  ;; (company-minimum-prefix-length 2)   ; like completion-preview-minimum-symbol-length
+  ;; (company-idle-delay 0)              ; show the preview immediately
+  ;; (company-frontends '(company-preview-frontend)) ; inline preview only, no popup
+  ;; (company-selection-wrap-around t)
+  ;; :config
+  ;; (defun my/company-insert-word ()
+  ;;   "Insert the next word of the selected candidate, like `completion-preview-insert-word'."
+  ;;   (interactive)
+  ;;   (when (and company-candidates company-prefix)
+  ;;     (let* ((cand (nth company-selection company-candidates))
+  ;;            (rest (and (stringp cand)
+  ;;                       (string-prefix-p company-prefix cand)
+  ;;                       (substring cand (length company-prefix)))))
+  ;;       (when (and rest (string-match "\\`[^[:alnum:]]*[[:alnum:]]+" rest))
+  ;;         (insert (match-string 0 rest))))))
+  ;; (global-company-mode 1))
+#+end_src
+
+** Completion-preview
+
+#+begin_src emacs-lisp
+  ;; (use-package completion-preview
+  ;;   :straight nil
+  ;;   :bind
+  ;;   ( :map completion-preview-active-mode-map
+  ;;     ("M-i" . completion-preview-insert-word)
+  ;;     ("M-n" . completion-preview-next-candidate)
+  ;;     ("M-p" . completion-preview-prev-candidate)
+  ;;     ("M-<return>" . completion-preview-insert)
+  ;;     ("<tab>" . completion-preview-complete))
+  ;;   :config
+  ;;   (setq completion-preview-minimum-symbol-length 2)
+  ;;   (global-completion-preview-mode 1))
 #+end_src
 
 * Syntax checking
