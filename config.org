@@ -1812,6 +1812,11 @@ The file is named YYYY-MM-DD_HHMMSS_<title>.png, relative to the buffer's file."
 
   ;; Math preview
   (use-package math-preview)
+
+  ;; tell emacs where to find math-preview:
+  (let ((dir (expand-file-name "~/.local/share/fnm/aliases/default/bin")))
+    (add-to-list 'exec-path dir)
+    (setenv "PATH" (concat dir ":" (getenv "PATH"))))
   ;; (add-hook 'markdown-mode-hook
   ;;           (lambda ()
   ;;             (when (and buffer-file-name
