@@ -47,45 +47,50 @@
 * General appearance
 
 #+begin_src emacs-lisp
-  (setq inhibit-startup-screen t) ;; disable default splash screen
+  (setq inhibit-startup-screen t)                            ;; disable default splash screen
   (setq-default display-line-numbers-type 'relative)
   (add-hook 'prog-mode-hook #'display-line-numbers-mode)
   (add-hook 'text-mode-hook #'display-line-numbers-mode)
-  (column-number-mode 1) ;; show column number in mode line
+  (column-number-mode 1)                                     ;; show column number in mode line
   (setq inhibit-startup-echo-area-message (user-login-name)) ;; Silence stupid startup message
   (setopt display-time-default-load-average nil) ; this information is useless for most
 
-  ;; Default frame configuration: full screen, good-looking title bar on macOS
+                                                             ;; Default frame configuration: full screen, good-looking title bar on macOS
   (setq frame-resize-pixelwise t)
-  (tool-bar-mode -1)                      ; All these tools are in the menu-bar anyway
+  (tool-bar-mode -1)                                         ;; All these tools are in the menu-bar anyway
   (setq default-frame-alist
         '((fullscreen . maximized)
           (ns-appearance . dark)
           (ns-transparent-titlebar . t)
-          (vertical-scroll-bars . nil) ;; hides scroll bar on the side
+          (vertical-scroll-bars . nil)                       ;; hides scroll bar on the side
           (horizontal-scroll-bars . nil)
           (tool-bar-lines . 0)
-          (menu-bar-lines . 0)))  ;; hides graphical top menu
+          (menu-bar-lines . 0)))                             ;; hides graphical top menu
 
-  ;; Theme
-  ;; (load-theme 'modus-operandi t)
+                                                             ;; Theme
+                                                             ;; (load-theme 'modus-operandi t)
   (load-theme 'modus-vivendi t)
 #+end_src
 
 * Better defaults
 
 #+begin_src emacs-lisp
-  (setopt make-backup-files nil) ;; don't create those files that end in ~
-  (setopt create-lockfiles nil) ;; don't create those file that start with .#
-  (setq auto-save-default nil) ;; stops emacs from creating the #filename# files
-  (setopt use-short-answers t) ; answer with y or n
-  (setopt initial-major-mode 'fundamental-mode)  ; default mode for the *scratch* buffer
-  (setq ring-bell-function 'ignore) ;; no annoying bell
-  (setq-default indent-tabs-mode nil) ;; use spaces instead of tabs
-  (setq-default tab-width 4) ;; tab width to 4 spaces
-  (save-place-mode 1) ;; remembers cursor position
-  (recentf-mode 1) ;; turns on recent file tracker. Use M-x recentf-open-files
-  (global-auto-revert-mode) ;; Automatically refreshes buffers in Emacs when the underlying file has been changed on disk by an external program
+  (setq large-file-warning-threshold (* 100 1024 1024)) ;; 100MB
+  (setq view-read-only t)                               ;; when in read-only, change to view mode
+  (setopt make-backup-files nil)                        ;; don't create those files that end in ~
+  (setopt create-lockfiles nil)                         ;; don't create those file that start with .#
+  (setq auto-save-default nil)                          ;; stops emacs from creating the #filename# files
+  (setopt use-short-answers t)                          ;; answer with y or n
+  (setopt initial-major-mode 'fundamental-mode)         ;; default mode for the *scratch* buffer
+  (setq ring-bell-function 'ignore)                     ;; no annoying bell
+  (setq-default indent-tabs-mode nil)                   ;; use spaces instead of tabs
+  (setq-default tab-width 4)                            ;; tab width to 4 spaces
+  (save-place-mode 1)                                   ;; remembers cursor position
+  (recentf-mode 1)                                      ;; turns on recent file tracker. Use M-x recentf-open-files
+  (global-auto-revert-mode)                             ;; Automatically refreshes buffers in Emacs when the underlying file has been changed on disk by an external program
+  ;; (add-hook 'doc-view-mode-hook 'auto-revert-mode)
+  ;; (add-hook 'pdf-view-mode-hook 'auto-revert-mode)
+  
 
   ;; M-a and M-e
   (setq sentence-end-double-space nil)
