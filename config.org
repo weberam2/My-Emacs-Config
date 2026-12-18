@@ -947,6 +947,9 @@ First delete the stale gcal.org, family.org, and weberlab.org files
 #+begin_src emacs-lisp
   (use-package org-gcal
     :commands (org-gcal-fetch org-gcal-sync)
+    :init
+    (setq org-gcal-client-id "placeholder"
+        org-gcal-client-secret "placeholder")
     :config
     ;; (let* ((auth (car (auth-source-search :max 1
     ;;                                       :host "google-calendar"
