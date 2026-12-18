@@ -18,6 +18,18 @@
 
 #+end_src
 
+* Terminal settings
+
+#+begin_src emacs-lisp
+(defun my/clear-bg-in-terminal (&optional frame)
+  (let ((f (or frame (selected-frame))))
+    (unless (display-graphic-p f)
+      (set-face-background 'default "unspecified-bg" f))))
+
+(add-hook 'after-make-frame-functions #'my/clear-bg-in-terminal)
+(add-hook 'window-setup-hook #'my/clear-bg-in-terminal)
+#+end_src
+
 * macOS-specific setup
 
 #+begin_src emacs-lisp
