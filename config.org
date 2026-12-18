@@ -1958,12 +1958,71 @@ Works beautifully with BetterBibTeX + Zotero.
 
 * LaTeX
 
+** Auctex
+
 #+begin_src emacs-lisp
   (use-package auctex)
 
   (setq TeX-auto-save t)
   (setq TeX-parse-self t)
 #+end_src
+
+** Texpresso
+
+[[https://github.com/let-def/texpresso/blob/main/INSTALL.md][install]]
+
+#+begin_src bash
+  apt install build-essential libsdl2-dev libmupdf-dev libmujs-dev libfreetype-dev  libgumbo-dev libjbig2dec0-dev libjpeg-dev libopenjp2-7-dev cargo libssl-dev libfontconfig-dev libleptonica-dev libharfbuzz-dev
+#+end_src
+
+#+begin_src bash
+  mkdir -p ~/src && cd ~/src
+  git clone https://github.com/let-def/texpresso.git
+  cd texpresso
+  make config      # generates Makefile.config
+  make all   
+#+end_src
+
+#+begin_example
+Note, I had to run ~PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig make all~ instead of just ~make all~ for it to work.
+#+end_example
+
+Run with ~M-x texpresso~
+
+#+begin_src emacs-lisp
+  (add-to-list 'load-path "~/src/texpresso/emacs")
+  (require 'texpresso)
+  (setq texpresso-binary "~/src/texpresso/build/texpresso")
+  (setq texpresso-distribution 'tectonic)
+
+  (defun texpresso-here ()
+  "Run TeXpresso on the file in the current buffer."
+  (interactive)
+  (texpresso buffer-file-name))
+  (global-set-key (kbd "C-c x") #'texpresso-here)
+#+end_src
+
+Other useful commands are M-x texpresso-display-output, which lists TeX warnings and errors on the current page, and M-x texpresso-next-page / texpresso-previous-page to change pages without leaving Emacs. In the viewer window, q quits and i toggles dark mode. t toggles stay-on-top, which may be handy under i3, though a floating rule for the window class probably works better.
+
+#+begin_quote
+Keyboard controls:
+
+    ←, →: change page
+    ↑, ↓: move within the page
+    h, j, k, l: Pan page. Press shift to move faster
+    <Space> / b: Next page / previous page (like less).
+    p ("page"): fit to page
+    w ("width"): fit to width
+    c ("crop"): toggle crop borders
+    q ("quit"): quit
+    i ("invert"): dark mode
+    I : toggle theming
+    t ("top"): toggle stay-on-top (keeping TeXpresso above the editor window)
+    B ("border"): toggle window borders (previously "b")
+    + / -: Zoom in / out
+    F5, f, F11: Toggle fullscreen presentation
+    ESC: Exit full screen
+#+end_quote
 
 * PDF Viewing
 
