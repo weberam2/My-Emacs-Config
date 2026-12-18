@@ -2144,18 +2144,6 @@ Emacs slide presentations
 You will need VLC installed and the Master of Ceremonies package to successfully run all examples, but you can skip them in the contents view or start at point on other examples to go around them.
 #+end_quote
 
-* Embrace
-
-Add/Change/Delete pairs based on expand-region.
-
-[[https://github.com/cute-jumper/embrace.el][github]]
-
-#+begin_src emacs-lisp
-(use-package embrace
-  :ensure t
-  :bind ("C-." . embrace-commander))
-#+end_src
-
 * External software you'll want installed
 ** Python
 #+begin_src
