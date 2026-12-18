@@ -101,9 +101,6 @@
   ;; Better other window
   (global-set-key (kbd "M-o") 'other-window)
 
-  ;; Tramp/Dired copy/paste DWIM
-  (setq dired-dwim-target t)
-
   ;; Delete to trash, undo limit, kill ring max
   (setq delete-by-moving-to-trash t
         undo-limit 80000000
