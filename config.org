@@ -361,6 +361,11 @@ C-l — persp-state-load: Load all perspectives from a file
     (persp-mode))
 #+end_src
 
+** Save window/buffer layouts to bookmarks: Burly
+~M-x burly-bookmark-windows~
+#+begin_src emacs-lisp
+  (use-package burly)
+#+end_src
 ** God mode
 
 - g is Meta
