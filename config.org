@@ -2137,6 +2137,14 @@ In an EPUB’s nov-mode, the command for this is a (nov-reopen-as-archive).
     (advice-add 'sunshine-pivot-forecast-rows :override #'my/sunshine-pivot-forecast-rows))
 #+end_src
 
+** CSV
+In CSV mode, you can type C-c C-a to align 
+#+begin_src emacs-lisp
+  (use-package rainbow-csv
+  :straight (:host github :repo "emacs-vs/rainbow-csv")
+  :hook ((csv-mode tsv-mode) . rainbow-csv-mode))
+#+end_src
+
 ** TODO Dslides
 
 Emacs slide presentations
