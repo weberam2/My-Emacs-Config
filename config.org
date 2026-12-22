@@ -9,7 +9,9 @@
 ~C-x r SPC a~            = save current location to register a
 ~C-x r j a~              = jump back to register a
 
-* Basic settings for quick startup and convenience
+* Setup and Settings
+
+** Basic settings for quick startup and convenience
 
 #+begin_src emacs-lisp
   (setq byte-compile-warnings '(not obsolete))
@@ -18,7 +20,7 @@
 
 #+end_src
 
-* Terminal settings
+** Terminal settings
 
 #+begin_src emacs-lisp
 (defun my/clear-bg-in-terminal (&optional frame)
@@ -30,7 +32,7 @@
 (add-hook 'window-setup-hook #'my/clear-bg-in-terminal)
 #+end_src
 
-* macOS-specific setup
+** macOS-specific setup
 
 #+begin_src emacs-lisp
   (when (eq system-type 'darwin)
@@ -44,7 +46,7 @@
                     (or (getenv "PKG_CONFIG_PATH") ""))))
 #+end_src
 
-* General appearance
+** General appearance
 
 #+begin_src emacs-lisp
   (setq inhibit-startup-screen t)                            ;; disable default splash screen
@@ -72,7 +74,7 @@
   (load-theme 'modus-vivendi t)
 #+end_src
 
-* Better defaults
+** Better defaults
 
 #+begin_src emacs-lisp
   (setq large-file-warning-threshold (* 100 1024 1024)) ;; 100MB
@@ -135,9 +137,9 @@
                   holiday-christian-holidays)))
 #+end_src
 
-* Passwords
+** Passwords
 
-** TODO fix this so it doesn't ask for the id...
+*** TODO fix this so it doesn't ask for the id...
 
 #+begin_src emacs-lisp
   (require 'auth-source)
@@ -161,8 +163,28 @@
   ;; once asymmetric is working
   (setq plstore-cache-passphrase-for-symmetric-encryption t)
 #+end_src
+** Keybindings
+#+begin_src emacs-lisp
+  (defun insert-current-date ()
+    "Insert current date in yyyy-mm-dd format."
+    (interactive)
+    (insert (format-time-string "%Y-%m-%d")))
 
-* Completion framework
+  (global-set-key (kbd "C-c d") #'insert-current-date)
+  (global-set-key (kbd "C-c f") #'find-file-at-point)
+#+end_src
+
+** Spell check: aspell
+
+M-$ check spelling of last word
+
+#+begin_src emacs-lisp
+  (setq ispell-program-name "aspell")
+#+end_src
+
+* Packages
+
+** Vertico, Orderless, Marginalia, Consult: Completion framework
 
 - Vertico: the vertical completion UI
 - Orderless: flexible space-separated matching
@@ -204,7 +226,7 @@
    #'consult-ripgrep)
 #+end_src
 
-* Save history
+** Savehist: Save history
 
 #+begin_src emacs-lisp
   (use-package savehist
@@ -218,18 +240,7 @@
        regexp-search-ring)))
 #+end_src
 
-* Keybindings
-#+begin_src emacs-lisp
-  (defun insert-current-date ()
-    "Insert current date in yyyy-mm-dd format."
-    (interactive)
-    (insert (format-time-string "%Y-%m-%d")))
-
-  (global-set-key (kbd "C-c d") #'insert-current-date)
-  (global-set-key (kbd "C-c f") #'find-file-at-point)
-#+end_src
-
-* Helpful keybinding hints
+** Which-key: Helpful keybinding hints
 
 #+begin_src emacs-lisp
   (setq which-key-idle-delay 0.01)
@@ -239,7 +250,7 @@
     (which-key-mode))
 #+end_src
 
-* Better dired
+** Better dired
 
 ~C-x C-j~ = will jump to the file of the current buffer in it's directory (dired)
 
@@ -251,7 +262,7 @@
   (setq dired-dwim-target t)
 #+end_src
 
-** Nice colors
+*** diredfl: Nice colors
 
 #+begin_src emacs-lisp
   (use-package diredfl
@@ -265,7 +276,7 @@
                        (font-lock-flush))))
 #+end_src
 
-** Image preview
+*** dired-preview: Image preview
 
 Use Alt-Enter to toggle preview on/off
 
@@ -279,14 +290,14 @@ Use Alt-Enter to toggle preview on/off
          ("M-RET" . dired-preview-mode)))
 #+end_src
 
-* Rainbow delimiters
+** Rainbow delimiters
 
 #+begin_src emacs-lisp
   (use-package rainbow-delimiters
     :hook (prog-mode . rainbow-delimiters-mode))
 #+end_src
 
-* Popper
+** Tame window production: Popper
 
 Popper is a minor-mode to tame the flood of ephemeral windows Emacs produces, while still keeping them within arm’s reach.
 
@@ -310,7 +321,7 @@ Popper is a minor-mode to tame the flood of ephemeral windows Emacs produces, wh
     (popper-echo-mode +1))                ; For echo area hints
 #+end_src
 
-* Perspective
+** Isolate frames: Perspective
 
 [[https://github.com/nex3/perspective-el][github link]]
 
@@ -350,7 +361,7 @@ C-l — persp-state-load: Load all perspectives from a file
     (persp-mode))
 #+end_src
 
-* God mode
+** God mode
 
 - g is Meta
 - . is repeat
@@ -374,19 +385,19 @@ C-l — persp-state-load: Load all perspectives from a file
   ;; (which-key-enable-god-mode-support)
 #+end_src
 
-* Evil mode
+** Evil mode
 #+begin_src emacs-lisp
   (use-package evil)
   ;; (evil-mode 1)
 #+end_src
 
-* Hydra
+** Hydra
 
 #+begin_src emacs-lisp
   (use-package hydra)
 #+end_src
 
-** Outline
+*** Outline
 
 #+begin_src emacs-lisp
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -432,7 +443,7 @@ C-l — persp-state-load: Load all perspectives from a file
   (global-set-key (kbd "C-c o") 'hydra-outline/body)
 #+end_src
 
-** Window Management
+*** Window Management
 
 #+begin_src emacs-lisp
   (winner-mode 1)
@@ -534,7 +545,7 @@ C-l — persp-state-load: Load all perspectives from a file
   (global-set-key (kbd "C-c b") 'hydra-window/body)
 #+end_src
 
-* Avy
+** Jump around text: Avy
 
 Jump around text
 
@@ -544,7 +555,7 @@ Jump around text
   (global-set-key (kbd "C-c j") 'avy-goto-char-timer)
 #+end_src
 
-** Zap
+*** Zap
 
 #+begin_src emacs-lisp
   (use-package avy-zap)
@@ -552,7 +563,7 @@ Jump around text
   (global-set-key (kbd "M-z") 'zap-up-to-char)
 #+end_src
 
-* Project support
+** Project support
 
 - Detects the "current project," usually by finding a version-control root (a .git directory, for example)
 - Provides commands scoped to that project, all under the C-x p prefix:
@@ -568,7 +579,7 @@ Jump around text
   (use-package project)
 #+end_src
 
-* Treesitter
+** Treesitter
 
 #+begin_src emacs-lisp
   (use-package treesit-auto
@@ -576,7 +587,7 @@ Jump around text
     (global-treesit-auto-mode))
 #+end_src
 
-* Shows changed lines in the fringe
+** Diff-hl: Shows changed lines in the fringe
 
 #+begin_src emacs-lisp
 (use-package diff-hl
@@ -585,7 +596,7 @@ Jump around text
   (global-diff-hl-mode))
 #+end_src
 
-* Format on save
+** Aphelia: Format on save
 
 #+begin_src emacs-lisp
   (use-package apheleia
@@ -593,7 +604,7 @@ Jump around text
     (apheleia-global-mode +1))
 #+end_src
 
-* Git
+** Git: Magit
 
 #+begin_src emacs-lisp
   (use-package magit)
@@ -602,9 +613,9 @@ Jump around text
    #'magit-status)
 #+end_src
 
-* Completion
+** Completion: Company
 
-** Company
+*** Company
 
 #+begin_src emacs-lisp
   (use-package company
@@ -639,7 +650,7 @@ Jump around text
   ;; (global-company-mode 1))
 #+end_src
 
-** Completion-preview
+*** Completion-preview
 
 #+begin_src emacs-lisp
   ;; (use-package completion-preview
@@ -656,13 +667,13 @@ Jump around text
   ;;   (global-completion-preview-mode 1))
 #+end_src
 
-* Syntax checking
+** Syntax checking: flymake
 
 #+begin_src emacs-lisp
   (use-package flymake)
 #+end_src
 
-* Language Servers
+** Language Servers: eglot
 
 Built into Emacs 29+
 
@@ -705,7 +716,7 @@ Built into Emacs 29+
   ;; (setq lsp-completion-show-kind t)
 #+end_src
 
-* Snippets
+** Snippets: yasnippet
 
 - M-x yas-describe-tables
 - M-x yas-visit-snippet-file
@@ -719,15 +730,7 @@ Built into Emacs 29+
   (use-package yasnippet-snippets :after yasnippet)
 #+end_src
 
-* Spell check
-
-M-$ check spelling of last word
-
-#+begin_src emacs-lisp
-  (setq ispell-program-name "aspell")
-#+end_src
-
-* Terminals
+** Terminals
 
 #+begin_src emacs-lisp
   (use-package vterm)
@@ -752,7 +755,7 @@ M-$ check spelling of last word
   (global-set-key (kbd "C-c T") #'my/toggle-ghostel)
 #+end_src
 
-* File tree
+** File tree: treemacs
 
 #+begin_src emacs-lisp
   (use-package treemacs
@@ -760,7 +763,7 @@ M-$ check spelling of last word
   (global-set-key (kbd "C-c e") #'treemacs)
 #+end_src
 
-* Multi-cursor
+** Multi-cursor
 
 #+begin_src emacs-lisp
   (use-package multiple-cursors)
@@ -769,7 +772,7 @@ M-$ check spelling of last word
   (global-set-key (kbd "C-c C-<") 'mc/mark-all-like-this)
 #+end_src
 
-* Org
+** Org
 
 #+begin_src emacs-lisp
   (use-package org
@@ -815,7 +818,7 @@ M-$ check spelling of last word
   :ensure t)
 #+end_src
 
-** Org-roam (+ UI)
+*** Org-roam (+ UI)
 
 keys live under C-c r
 
@@ -842,7 +845,7 @@ keys live under C-c r
           org-roam-ui-open-on-start t))
 #+end_src
 
-** Org attachments / images
+*** Org attachments / images
 
 Timestamp-based attachment folders instead of random IDs.
 
@@ -862,7 +865,7 @@ Timestamp-based attachment folders instead of random IDs.
           org-download-image-org-width 450))
 #+end_src
 
-** Org capture (Inbox, Schedule, and mu4e email workflow)
+*** Org capture (Inbox, Schedule, and mu4e email workflow)
 
 #+begin_src emacs-lisp
   (setq org-capture-templates
@@ -926,9 +929,9 @@ Timestamp-based attachment folders instead of random IDs.
                 (delete-frame))))
 #+end_src
 
-** Sync org and gcal
+*** Sync org and gcal
 
-*** Notes:
+**** Notes:
 
 - if you need to force a reset:
 
@@ -993,7 +996,7 @@ First delete the stale gcal.org, family.org, and weberlab.org files
     (add-hook 'org-gcal-after-update-entry-functions #'my-org-gcal-set-calendar-tags))
 #+end_src
 
-** Org timegrid - SVG Calendar
+*** Org timegrid - SVG Calendar
 
 #+begin_src emacs-lisp
   (use-package org-timegrid
@@ -1050,7 +1053,7 @@ First delete the stale gcal.org, family.org, and weberlab.org files
   ;;   (org-timegrid-agenda-mode 1))
 #+end_src
 
-** Org agenda
+*** Org agenda
 
 #+begin_src emacs-lisp
   ;; start on today
@@ -1107,7 +1110,7 @@ First delete the stale gcal.org, family.org, and weberlab.org files
                         :foreground "red" :weight 'bold))
 #+end_src
 
-** Org journal
+*** Org journal
 
 #+begin_src emacs-lisp
   (use-package org-journal
@@ -1118,7 +1121,7 @@ First delete the stale gcal.org, family.org, and weberlab.org files
     (org-journal-dir (expand-file-name "journal/" org-directory)))
 #+end_src
 
-** Org modern
+*** Org modern
 
 #+begin_src emacs-lisp
 (use-package org-modern
@@ -1146,7 +1149,7 @@ First delete the stale gcal.org, family.org, and weberlab.org files
    org-ellipsis "…"))
 #+end_src
 
-* Smart parentheses
+** Smart parentheses: smartparens
 
 #+begin_src emacs-lisp
   (use-package smartparens
@@ -1156,7 +1159,7 @@ First delete the stale gcal.org, family.org, and weberlab.org files
     (show-smartparens-global-mode 1))
 #+end_src
 
-* Minimap
+** Minimap
 
 #+begin_src emacs-lisp
   (use-package minimap
@@ -1176,7 +1179,7 @@ First delete the stale gcal.org, family.org, and weberlab.org files
     (add-to-list 'minimap-major-modes 'markdown-mode))
 #+end_src
 
-* Embrace
+** Embrace: like vim surround
 
 Add/Change/Delete pairs based on expand-region.
 
@@ -1188,7 +1191,7 @@ Add/Change/Delete pairs based on expand-region.
   :bind ("C-." . embrace-commander))
 #+end_src
 
-* IRC
+** IRC
 
 #+begin_src emacs-lisp
   (use-package erc
@@ -1214,7 +1217,7 @@ Add/Change/Delete pairs based on expand-region.
 
 #+end_src
 
-* Vundo
+** Undo tree: Vundo
 #+begin_quote
   f   to go forward
   b   to go backward
@@ -1243,7 +1246,7 @@ Add/Change/Delete pairs based on expand-region.
   (setq vundo-glyph-alist vundo-unicode-symbols)
 #+end_src
 
-* 'TODO
+** Highlight todos: hl-todo
 
 #+begin_src emacs-lisp
   (use-package hl-todo
@@ -1260,9 +1263,9 @@ Add/Change/Delete pairs based on expand-region.
   (global-set-key (kbd "C-c t p") 'hl-todo-previous)
 #+end_src
 
-* Email
+** Email: mu4e
 
-** .eml files: HTML mode, RET inserts \<br\>
+*** .eml files: HTML mode, RET inserts \<br\>
 
 #+begin_src emacs-lisp
   (add-to-list 'auto-mode-alist '("\\.eml\\'" . html-mode))
@@ -1277,7 +1280,7 @@ Add/Change/Delete pairs based on expand-region.
               (local-set-key (kbd "RET") #'my/insert-br-newline)))
 #+end_src
 
-** mu4e
+*** mu4e
 
 mu4e is NOT installed through straight/MELPA. It ships
 with the `mu' program, so we load it from the system
@@ -1477,7 +1480,7 @@ ls /usr/local/share/emacs/site-lisp/mu4e
     (define-key message-mode-map (kbd "C-c n") #'my-insert-no-students-response))
 #+end_src
 
-* Music
+** Music: supersonic
 
 Subsonic (needs ~mpv~ installed)
 
@@ -1501,7 +1504,7 @@ I was using ~subsonic~ before, but ~supersonic~ allows you to see your Queue
     (supersonic-enable-scrobbling t))
 #+end_src
 
-* AI stuff
+** AI stuff
 
 Check out this video showing off most of these:
 
@@ -1511,7 +1514,7 @@ and this for just gptel
 
 [[https://www.youtube.com/watch?v=bsRnh_brggM][Every LLM in Emacs, with gptel]]
 
-** Gptel
+*** Gptel
 
 - ~M-x gptel~ : start a chat
 - ~C-c Enter~ : submit
@@ -1549,7 +1552,7 @@ Look for ~generateContent~
     ;; (setq gptel-model 'mistral:latest))
 #+end_src
 
-** Gptel-present-collection
+*** Gptel-present-collection
 
 Add some useful presets:
 
@@ -1573,7 +1576,7 @@ Add some useful presets:
   :after gptel)
 #+end_src
 
-** gptel-annotate
+*** gptel-annotate
 
 gptel-annotate can be used directly within any prompt by applying the gptel-annotate preset, by inserting @gptel-annotate followed by file or buffer names in the prompt. For instance, consider this hypothetical prompt:
 
@@ -1587,7 +1590,7 @@ When typed anywhere in Emacs and sent with gptel-send, this request will include
 
 If the LLM has suggested text replacements, you can inspect them with ~gptel-annotate-inspect~ and accept them with ~gptel-annotate-accept~ (C-c C-i, C-c C-a respectively when on the Flymake overlay).
 
-*** TODO You might want [[https://github.com/konrad1977/flyover][flyover]] to make inline flymake things look nicer
+**** TODO You might want [[https://github.com/konrad1977/flyover][flyover]] to make inline flymake things look nicer
 
 ~C-c TAB~ is inspect\\
 ~C-c C-a~ accepts\\
@@ -1599,7 +1602,7 @@ If the LLM has suggested text replacements, you can inspect them with ~gptel-ann
   :after gptel)
 #+end_src
 
-* Python
+** Python
 
 install python language server on your machine: npx install -g pyright
 
@@ -1635,7 +1638,7 @@ M-x run-python
     (python-shell-completion-native-enable nil))
 #+end_src
 
-** Virtual environments support
+*** Virtual environments support
 
 #+begin_src emacs-lisp
   ;; pet automatically detects project-local virtual environments
@@ -1658,7 +1661,7 @@ M-x run-python
     (pyvenv-mode))
 #+end_src
 
-** Jupyter
+*** Jupyter
 
 Steps to work with an ipynb file:
 
@@ -1672,7 +1675,7 @@ Steps to work with an ipynb file:
   (use-package jupyter)
 #+end_src
 
-** Code-cells
+*** Code-cells
 
 #+begin_src emacs-lisp
   (use-package code-cells
@@ -1685,7 +1688,7 @@ Steps to work with an ipynb file:
       (define-key map (kbd "TAB") (code-cells-speed-key 'outline-cycle))))
 #+end_src
 
-** Eglot support
+*** Eglot support
 
 #+begin_src emacs-lisp
   ;; hooks Eglot into both python-mode and python-ts-mode, ensures it uses Pyright, and configures auto-start behavior:
@@ -1705,13 +1708,13 @@ Steps to work with an ipynb file:
   ;;                '((python-mode python-ts-mode) . ("pyright-langserver" "--stdio"))))
 #+end_src
 
-* R and stats
+** R and stats
 
 #+begin_src emacs-lisp
   (use-package ess)
 #+end_src
 
-** R Markdown
+*** R Markdown
 
 #+begin_src emacs-lisp
   (use-package poly-R
@@ -1768,7 +1771,7 @@ The file is named YYYY-MM-DD_HHMMSS_<title>.png, relative to the buffer's file."
   (define-key gfm-mode-map (kbd "C-c C-i") #'my/rmd-paste-image-from-clipboard))
 #+end_src
 
-* Markdown
+** Markdown
 
 #+begin_src emacs-lisp
   (use-package markdown-mode
@@ -1794,7 +1797,7 @@ The file is named YYYY-MM-DD_HHMMSS_<title>.png, relative to the buffer's file."
                         :weight 'bold))
 #+end_src
 
-** Images, face, math
+*** Images, face, math
 
 #+begin_src emacs-lisp
   ;; max image size
@@ -1824,14 +1827,14 @@ The file is named YYYY-MM-DD_HHMMSS_<title>.png, relative to the buffer's file."
   ;;               (math-preview-all))))
 #+end_src
 
-* Poly
+** Poly
 
 #+begin_src emacs-lisp
   (use-package polymode)
   (use-package poly-markdown)
 #+end_src
 
-* Quarto
+** Quarto
 
 #+begin_src emacs-lisp
   ;; https://gist.github.com/fast-90/3d7ce3252fff59b0f6d6d1bcadcf4938
@@ -1914,7 +1917,7 @@ The file is named YYYY-MM-DD_HHMMSS_<title>.png, relative to the buffer's file."
                 ("C-c q w" . my/count-words-qmd)))
 #+end_src
 
-* Citations
+** Citations
 
 Works beautifully with BetterBibTeX + Zotero.
 
@@ -1956,9 +1959,9 @@ Works beautifully with BetterBibTeX + Zotero.
   (use-package bibtex)
 #+end_src
 
-* LaTeX
+** LaTeX
 
-** Auctex
+*** Auctex
 
 #+begin_src emacs-lisp
   (use-package auctex)
@@ -1967,7 +1970,7 @@ Works beautifully with BetterBibTeX + Zotero.
   (setq TeX-parse-self t)
 #+end_src
 
-** Texpresso
+*** Texpresso
 
 [[https://github.com/let-def/texpresso/blob/main/INSTALL.md][install]]
 
@@ -2024,7 +2027,7 @@ Keyboard controls:
     ESC: Exit full screen
 #+end_quote
 
-* PDF Viewing
+** PDF Viewing
 
 #+begin_src emacs-lisp
   (use-package pdf-tools
@@ -2032,7 +2035,7 @@ Keyboard controls:
     (pdf-tools-install))
 #+end_src
 
-* Epub reading
+** Epub reading
 
 ~C-c C-c~ (doc-view-toggle-display) will toggle back and forth between the two views.
 
@@ -2042,19 +2045,19 @@ In an EPUB’s nov-mode, the command for this is a (nov-reopen-as-archive).
   (use-package nov
     :mode ("\\.epub\\'" . nov-mode))
 #+end_src
-* YAML
+** YAML
 
 #+begin_src emacs-lisp
   (use-package yaml-mode)
 #+end_src
 
-* JSON
+** JSON
 
 #+begin_src emacs-lisp
   (use-package json-mode)
 #+end_src
 
-* Weather
+** Weather
 
 #+begin_src emacs-lisp
   (use-package sunshine
@@ -2134,7 +2137,7 @@ In an EPUB’s nov-mode, the command for this is a (nov-reopen-as-archive).
     (advice-add 'sunshine-pivot-forecast-rows :override #'my/sunshine-pivot-forecast-rows))
 #+end_src
 
-* TODO Dslides
+** TODO Dslides
 
 Emacs slide presentations
 
