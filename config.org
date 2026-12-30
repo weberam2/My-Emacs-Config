@@ -806,6 +806,12 @@ Built into Emacs 29+
       (ghostel)))
 
   (global-set-key (kbd "C-c T") #'my/toggle-ghostel)
+
+  (use-package eat
+  :ensure t
+  :custom
+  (eat-shell "/bin/zsh")   ; or fish
+  (eat-kill-buffer-on-exit t))
 #+end_src
 
 ** File tree: treemacs
