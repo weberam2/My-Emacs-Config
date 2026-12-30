@@ -2,6 +2,9 @@
 #+author: Alexander Weber
 #+PROPERTY: header-args:emacs-lisp :tangle yes :results silent
 
+#+begin_src emacs-lisp
+  ;;; -*- lexical-binding: t -*-
+#+end_src
 * Tips / Tricks / Things I always forget
 
 ~M-x ediff-current-file~ = for when the file has changed on disk, but you've also made changes to the buffer

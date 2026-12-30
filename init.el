@@ -1,4 +1,4 @@
-;; init.el
+;; init.el  -*- lexical-binding: t; -*-
 (setq gc-cons-threshold 100000000)
 
 ;; Keep Custom's output out of your config
