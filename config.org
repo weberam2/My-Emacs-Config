@@ -2367,7 +2367,99 @@ In CSV mode, you can type C-c C-a to align
   :straight (:host github :repo "emacs-vs/rainbow-csv")
   :hook ((csv-mode tsv-mode) . rainbow-csv-mode))
 #+end_src
-
+** Arduino
+#+begin_src emacs-lisp
+;; C++ highlighting for sketches
+(require 'compile)
+ 
+;; C++ highlighting for sketches
+(add-to-list 'auto-mode-alist '("\\.ino\\'" . c++-mode))
+ 
+(defvar my/arduino-boards
+  '(("ESP32-H2 Super Mini" . "esp32:esp32:esp32h2:CDCOnBoot=cdc")
+    ("XIAO RP2040"         . "rp2040:rp2040:seeed_xiao_rp2040")
+    ("ESP32-H2 Zigbee"     . "esp32:esp32:esp32h2:CDCOnBoot=cdc,PartitionScheme=zigbee,ZigbeeMode=ed"))
+  "Friendly board names and their FQBNs.  Add more here.")
+ 
+(defvar my/arduino-baud 115200)
+ 
+(defun my/arduino--setting (key)
+  "Return the value of KEY in ./sketch.yaml, or nil."
+  (let ((file (expand-file-name "sketch.yaml")))
+    (when (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (when (re-search-forward
+               (format "^%s:[ \t]*[\"']?\\([^\"' \t\r\n]+\\)" key) nil t)
+          (match-string 1))))))
+ 
+(defun my/arduino--attach (flag value)
+  "Save VALUE in ./sketch.yaml using `arduino-cli board attach' FLAG."
+  (unless (eql 0 (call-process "arduino-cli" nil "*arduino*" nil
+                               "board" "attach" flag value "."))
+    (pop-to-buffer "*arduino*")
+    (error "arduino-cli board attach failed"))
+  (message "Saved %s to sketch.yaml" value))
+ 
+(defun my/arduino-select-board ()
+  "Pick a board for this sketch (or type any FQBN)."
+  (interactive)
+  (let* ((choice (completing-read "Board (name or FQBN): " my/arduino-boards))
+         (fqbn (or (cdr (assoc choice my/arduino-boards)) choice)))
+    (my/arduino--attach "-b" fqbn)))
+ 
+(defun my/arduino-select-port ()
+  "Pick a serial port for this sketch."
+  (interactive)
+  (my/arduino--attach
+   "-p" (completing-read "Port: "
+                         (append (file-expand-wildcards "/dev/ttyACM*")
+                                 (file-expand-wildcards "/dev/ttyUSB*")))))
+ 
+(defun my/arduino--fqbn ()
+  (unless (my/arduino--setting "default_fqbn")
+    (my/arduino-select-board))
+  (my/arduino--setting "default_fqbn"))
+ 
+(defun my/arduino--port ()
+  (unless (my/arduino--setting "default_port")
+    (my/arduino-select-port))
+  (my/arduino--setting "default_port"))
+ 
+(defun my/arduino--close-monitor (port)
+  "Kill the serial monitor on PORT so it doesn't hold the port."
+  (when (get-buffer port)
+    (let ((kill-buffer-query-functions nil))
+      (kill-buffer port))))
+ 
+(defun my/arduino-compile ()
+  (interactive)
+  (compile (format "arduino-cli compile --fqbn %s ."
+                   (shell-quote-argument (my/arduino--fqbn)))))
+ 
+(defun my/arduino-upload ()
+  (interactive)
+  (let ((fqbn (my/arduino--fqbn))
+        (port (my/arduino--port)))
+    (my/arduino--close-monitor port)
+    (compile (format "arduino-cli compile --upload -p %s --fqbn %s ."
+                     (shell-quote-argument port)
+                     (shell-quote-argument fqbn)))))
+ 
+(defun my/arduino-monitor ()
+  (interactive)
+  (let ((port (my/arduino--port)))
+    (my/arduino--close-monitor port)
+    (serial-term port my/arduino-baud)))
+ 
+(global-set-key (kbd "C-c u b") #'my/arduino-select-board)
+(global-set-key (kbd "C-c u p") #'my/arduino-select-port)
+(global-set-key (kbd "C-c u c") #'my/arduino-compile)
+(global-set-key (kbd "C-c u u") #'my/arduino-upload)
+(global-set-key (kbd "C-c u m") #'my/arduino-monitor)
+ 
+(provide 'arduino)
+#+end_src
 ** TODO Dslides
 
 Emacs slide presentations
