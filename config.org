@@ -1604,7 +1604,9 @@ Look for ~generateContent~
     ;; Create the Ollama backend (registers itself; no need to keep it in a list)
     (gptel-make-ollama "Mistral"
       :host "localhost:11434"
-      :models '(mistral:latest)
+      :models '((mistral:latest :capabilities (tool-use))
+                (mistral-nemo:latest :capabilities (tool-use)))
+      :request-params '(:options (:num_ctx 16384))
       :stream t)
 
     ;; Create Gemini and make it the default backend
@@ -1619,7 +1621,161 @@ Look for ~generateContent~
     ;; (setq gptel-model 'mistral:latest))
 #+end_src
 
-*** Gptel-present-collection
+*** Gptel web tools
+
+Now you can try something like "Search the web: what does M-s M-w do in Emacs?"
+
+#+begin_src emacs-lisp
+  (with-eval-after-load 'gptel
+    (require 'shr)
+
+    (defun my/fetch (url)
+      "Return the body of URL as a string."
+      (let ((buf (url-retrieve-synchronously url t t 15)))
+        (unless buf (error "No response from %s" url))
+        (unwind-protect
+            (with-current-buffer buf
+              (goto-char url-http-end-of-headers)
+              (decode-coding-region (point) (point-max) 'utf-8 t))
+          (kill-buffer buf))))
+
+    (gptel-make-tool
+     :name "web_search"
+     :category "web"
+     :description "Search the web. Returns titles, URLs and snippets."
+     :args (list '(:name "query" :type string :description "Search query"))
+     :function
+     (lambda (query)
+       (let* ((json (my/fetch
+                     (concat "http://192.168.0.103:8888/search?format=json&q="
+                             (url-hexify-string query))))
+              (data (json-parse-string json :object-type 'alist
+                                       :array-type 'list)))
+         (mapconcat (lambda (r)
+                      (format "%s\n%s\n%s" (alist-get 'title r)
+                              (alist-get 'url r) (alist-get 'content r)))
+                    (seq-take (alist-get 'results data) 5)
+                    "\n\n"))))
+
+    (gptel-make-tool
+     :name "read_url"
+     :category "web"
+     :description "Fetch a web page and return its text."
+     :args (list '(:name "url" :type string :description "Full URL"))
+     :confirm t
+     :function
+     (lambda (url)
+       (unless (string-match-p "\\`https?://" url)
+         (error "Only http and https URLs are allowed"))
+       (let ((html (my/fetch url)))
+         (with-temp-buffer
+           (insert html)
+           (let ((dom (libxml-parse-html-region (point-min) (point-max))))
+             (erase-buffer)
+             (shr-insert-document dom))
+           (truncate-string-to-width
+            (buffer-substring-no-properties (point-min) (point-max))
+            8000)))))
+
+    (setq gptel-use-tools t)
+    (dolist (name '("web_search" "read_url"))
+      (add-to-list 'gptel-tools (gptel-get-tool name))))
+#+end_src
+
+*** Gptel Emacs tools
+
+Now you can try something like: "@emacs How do I kill a rectangle?"
+
+#+begin_src emacs-lisp
+  (with-eval-after-load 'gptel
+    (require 'seq)
+    (gptel-make-tool
+     :name "describe_key"
+     :category "emacs"
+     :description "Look up what a key sequence does in the user's Emacs. Use this, not web_search, for Emacs keybinding questions."
+     :args (list '(:name "key" :type string
+                         :description "Key in kbd syntax, e.g. M-s M-w"))
+     :function
+     (lambda (key)
+       (let ((cmd (key-binding (kbd key))))
+         (if (commandp cmd)
+             (format "%s runs %s\n\n%s" key cmd
+                     (or (documentation cmd) "No documentation."))
+           (format "%s is not bound to a command here." key)))))
+    (gptel-make-tool
+     :name "find_commands"
+     :category "emacs"
+     :description "Find Emacs command names containing all the given words."
+     :args (list '(:name "words" :type string
+                         :description "Space-separated words, e.g. rectangle kill"))
+     :function
+     (lambda (words)
+       (let ((found (apropos-internal "." #'commandp)))
+         (dolist (w (split-string words))
+           (setq found (seq-filter
+                        (lambda (s) (string-match-p (regexp-quote w)
+                                                    (symbol-name s)))
+                        found)))
+         (if found
+             (mapconcat
+              (lambda (s)
+                (let ((key (where-is-internal s nil t))
+                      (doc (or (ignore-errors (documentation s)) "")))
+                  (format "%s [%s]: %s" s
+                          (if key (key-description key) "no key")
+                          (car (split-string doc "\n")))))
+              (seq-take found 40) "\n")
+           "No matches. Try fewer words."))))
+
+    (gptel-make-tool
+     :name "describe_symbol"
+     :category "emacs"
+     :description "Get documentation for an Emacs function or variable."
+     :args (list '(:name "name" :type string :description "Symbol name"))
+     :function
+     (lambda (name)
+       (let* ((sym (intern-soft name))
+              (doc (and sym
+                        (or (and (fboundp sym) (documentation sym))
+                            (documentation-property
+                             sym 'variable-documentation)))))
+         (or doc (format "No documentation found for %s" name)))))
+
+    (gptel-make-tool
+     :name "search_manual"
+     :category "emacs"
+     :description "Look up a topic in the index of the GNU Emacs manual."
+     :args (list '(:name "topic" :type string
+                         :description "Short topic, e.g. rectangles"))
+     :function
+     (lambda (topic)
+       (condition-case err
+           (save-window-excursion
+             (info "(emacs)Top" "*gptel-info*")
+             (Info-index topic)
+             (truncate-string-to-width
+              (buffer-substring-no-properties (point-min) (point-max))
+              6000))
+         (error (error-message-string err)))))
+
+    (setq gptel-use-tools t)
+    (dolist (name '("describe_key" "find_commands" "describe_symbol" "search_manual"))
+      (add-to-list 'gptel-tools (gptel-get-tool name))))
+
+    (with-eval-after-load 'gptel
+    (setf (alist-get 'emacs gptel-directives)
+          "For Emacs questions, check with the Emacs tools before answering. Use describe_key for keybindings, search_manual for concepts, find_commands to find commands, and describe_symbol to confirm what they do. Only state what the tools show.")
+
+    (gptel-make-preset 'emacs
+      :description "Emacs questions with local Mistral"
+      :backend "Mistral"
+      :model 'mistral-nemo:latest
+      :system 'emacs
+      :tools '("describe_key" "find_commands" "describe_symbol" "search_manual")))
+#+end_src
+
+
+*** Gptel-preset-collection
 
 Add some useful presets:
 
