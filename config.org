@@ -769,6 +769,23 @@ Built into Emacs 29+
 ** Terminals
 
 #+begin_src emacs-lisp
+  (use-package capf-autosuggest
+    :ensure t
+    :hook ((comint-mode . capf-autosuggest-mode)
+           (eshell-mode . capf-autosuggest-mode)))
+
+  (setq comint-input-ring-size 10000
+        comint-input-ignoredups t)
+
+  ;; fuzzy history search, if you use consult
+  (with-eval-after-load 'shell
+    (define-key shell-mode-map (kbd "C-c C-r") #'consult-history))
+
+  (setq shell-fontify-input-enable t     ; the default
+      shell-highlight-undef-enable t) 
+#+end_src
+
+#+begin_src emacs-lisp
   (use-package vterm)
   (use-package ghostel)
 
