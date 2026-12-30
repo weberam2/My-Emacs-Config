@@ -187,12 +187,13 @@ M-$ check spelling of last word
 
 * Packages
 
-** Vertico, Orderless, Marginalia, Consult: Completion framework
+** Vertico, Orderless, Marginalia, Consult: Minibuffer completion framework
 
 - Vertico: the vertical completion UI
 - Orderless: flexible space-separated matching
 - Marginalia: annotations next to candidates
 - Consult: acts as the Swiss Army knife that supercharges how you search, switch, and navigate through almost everything in your editor
+- Embark: actions on completion buffer
 
 #+begin_src emacs-lisp
   (use-package vertico
@@ -223,10 +224,31 @@ M-$ check spelling of last word
   ;; (global-set-key
   ;;  (kbd "C-s")
   ;;  #'consult-line)
+#+end_src
 
+Embark
+
+[[https://github.com/oantolin/embark][link]]
+
+[[https://karthinks.com/software/fifteen-ways-to-use-embark/][Fifteen ways to use Embark]]
+
+#+begin_src emacs-lisp
   (global-set-key
    (kbd "C-c g")
    #'consult-ripgrep)
+
+  (use-package embark
+  :bind
+  (;;("C-." . embark-act)         ;; right-click at point or in minibuffer
+   ("M-." . embark-dwim)        ;; run the default sensible action
+   ("C-h B" . embark-bindings)) ;; alternative for describe-bindings
+  :config
+  ;; Optional: pair with embark-consult if you use Consult
+  )
+
+(use-package embark-consult
+  :hook
+  (embark-collect-mode . consult-preview-at-point-mode))
 #+end_src
 
 ** Savehist: Save history
