@@ -1183,29 +1183,37 @@ First delete the stale gcal.org, family.org, and weberlab.org files
 *** Org modern
 
 #+begin_src emacs-lisp
-(use-package org-modern
-  :ensure t
-  :hook ((org-mode . org-modern-mode)
-         (org-agenda-finalize . org-modern-agenda))
-  :config
-  ;; org-modern settings
-  (setq org-modern-block-fringe t
-        org-modern-star 'replace)
+   (use-package org-modern
+     :ensure t
+     :custom
+     (org-modern-todo-faces
+  '(("TODO"     . (:inherit org-modern-label :background "red" :foreground "white" :weight bold))
+    ("WAIT"     . (:inherit org-modern-label :background "orange" :foreground "black" :weight bold))
+    ("DONE"     . (:inherit org-modern-label :background "forest green" :foreground "white" :weight bold))
+    ("CANCELED" . (:inherit org-modern-label :background "gray" :foreground "black" :weight bold))))
+     :custom-face
+(org-modern-label ((t (:height 1.0 :width normal :weight bold))))
+     :hook ((org-mode . org-modern-mode)
+            (org-agenda-finalize . org-modern-agenda))
+     :config
+     ;; org-modern settings
+     (setq org-modern-block-fringe t
+           org-modern-star 'replace)
 
-  ;; General Org edit & styling settings
-  (setq
-   ;; Edit settings
-   org-auto-align-tags nil
-   org-tags-column 0
-   org-catch-invisible-edits 'show-and-error
-   org-special-ctrl-a/e t
-   org-insert-heading-respect-content t
+     ;; General Org edit & styling settings
+     (setq
+      ;; Edit settings
+      org-auto-align-tags nil
+      org-tags-column 0
+      org-catch-invisible-edits 'show-and-error
+      org-special-ctrl-a/e t
+      org-insert-heading-respect-content t
 
-   ;; Org styling, hide markup etc.
-   org-hide-emphasis-markers t
-   org-pretty-entities t
-   org-agenda-tags-column 0
-   org-ellipsis "…"))
+      ;; Org styling, hide markup etc.
+      org-hide-emphasis-markers t
+      org-pretty-entities t
+      org-agenda-tags-column 0
+      org-ellipsis "…"))
 #+end_src
 
 ** Smart parentheses: smartparens
